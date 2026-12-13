@@ -1,0 +1,37 @@
+{
+  "launcher": "Kinetix Launcher",
+  "target": "Funtouch OS 14 / Android 14 (SDK 34)",
+  "layoutMode": "funtouch-grid",
+  "wheelAutoSnap": true,
+  "wheelRadius": 108,
+  "touchEffect": "water-ripple",
+  "touchIntensity": 75,
+  "iconPack": "funtouch-origin",
+  "iconShape": "squircle",
+  "iconScale": 1,
+  "showIconLabels": true,
+  "wallpaperId": "funtouch-azure",
+  "customAccent": null,
+  "activeWidgets": [
+    "clock-weather",
+    "ram-battery",
+    "media-capsule"
+  ],
+  "batteryProfile": "adaptive-120",
+  "lowRamMode": false,
+  "autoSleepWidgets": true,
+  "gestures": {
+    "swipe-up": "app-drawer",
+    "swipe-down": "control-center",
+    "double-tap": "sleep-aod",
+    "swipe-left": "cycle-layout",
+    "swipe-right": "open-vault",
+    "long-press": "edit-widgets"
+  },
+  "lockedAppCount": 3,
+  "frozenApps": [
+    "com.vivo.wallet",
+    "com.vivo.weather",
+    "com.google.android.apps.maps"
+  ]
+}
