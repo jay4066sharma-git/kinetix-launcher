@@ -16,6 +16,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Unpack ZIP archive if uploaded directly
+        run: |
+          if [ -f "KinetixLauncher-Funtouch14-Android.zip" ]; then
+            echo "Found KinetixLauncher-Funtouch14-Android.zip, extracting..."
+            unzip -o -q KinetixLauncher-Funtouch14-Android.zip
+          fi
+
+      - name: Verify Android project structure
+        id: locate
+        run: |
+          if [ -f "KinetixLauncher/settings.gradle.kts" ] && [ -f "KinetixLauncher/app/build.gradle.kts" ]; then
+            PROJECT_DIR="KinetixLauncher"
+          elif [ -f "settings.gradle.kts" ] && [ -f "app/build.gradle.kts" ]; then
+            PROJECT_DIR="."
+          else
+            echo "::error::Missing Android project folder structure (expected settings.gradle.kts + app/build.gradle.kts). Tip: Upload KinetixLauncher-Funtouch14-Android.zip directly to your repo root instead of uploading individual files!"
+            ls -la
+            exit 1
+          fi
+
+          if ! grep -q 'apply false' "$PROJECT_DIR/build.gradle.kts"; then
+            echo "::error::Root build.gradle.kts was overwritten by app/build.gradle.kts! Upload KinetixLauncher-Funtouch14-Android.zip directly to the repo root so subfolders stay intact."
+            exit 1
+          fi
+
+          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -28,16 +55,8 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: |
-          if [ -f "settings.gradle.kts" ]; then
-            gradle assembleDebug --no-daemon
-          elif [ -f "KinetixLauncher/settings.gradle.kts" ]; then
-            cd KinetixLauncher
-            gradle assembleDebug --no-daemon
-          else
-            echo "Could not locate settings.gradle.kts"
-            exit 1
-          fi
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
